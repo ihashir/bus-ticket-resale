@@ -1,11 +1,4 @@
-export interface ServiceStatus {
-  service: string;
-  status: 'ok';
-}
-
-export function getServiceStatus(): ServiceStatus {
-  return {
-    service: 'operator-sim-api',
-    status: 'ok',
-  };
-}
+export { createOperatorApp } from './app';
+export { OperatorSimulatorService } from './services/OperatorSimulatorService';
+export { Operator, Trip, Ticket, OTPChallenge } from './entities/OperatorEntities';
+export * from './exceptions/OperatorExceptions';
