@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Passenger {
+  passengerId   String         @id
+  name          String
+  mobile        String
+  cnic          String
+  listings      Listing[]      @relation("SellerListings")
+  heldListings  Listing[]      @relation("HeldListings")
+  orders        ResaleOrder[]
+  notifications Notification[]
+}
+
+model Listing {
+  listingId      String        @id
+  sellerId       String
+  ticketId       String
+  operatorId     String
+  origin         String
+  destination    String
+  departureAt    DateTime
+  seatNo         String
+  originalPrice  Int
+  resalePrice    Int
+  platformFee    Int
+  sellerAmount   Int
+  expiresAt      DateTime
+  status         String        @default("DRAFT")
+  lockId         String?
+  withdrawing    Boolean       @default(false)
+  heldByBuyerId  String?
+  holdExpiresAt  DateTime?
+  payoutCredited Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  seller      Passenger     @relation("SellerListings", fields: [sellerId], references: [passengerId])
+  heldByBuyer Passenger?    @relation("HeldListings", fields: [heldByBuyerId], references: [passengerId])
+  orders      ResaleOrder[]
+
+  @@index([ticketId, status])
+  @@index([status, origin, destination, departureAt])
+}
+
+model ResaleOrder {
+  orderId                  String    @id
+  listingId                String
+  buyerId                  String
+  travelerName             String
+  travelerMobile           String
+  travelerCnic             String
+  total                    Int
+  sellerPayout             Int
+  status                   String    @default("CREATED")
+  replacementTicketId      String?
+  replacementBoardingToken String?
+  failureReason            String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  listing Listing   @relation(fields: [listingId], references: [listingId])
+  buyer   Passenger @relation(fields: [buyerId], references: [passengerId])
+  payment Payment?
+}
+
+model Payment {
+  paymentId String      @id
+  orderId   String      @unique
+  method    String
+  amount    Int
+  status    String      @default("INITIATED")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  order ResaleOrder @relation(fields: [orderId], references: [orderId])
+}
+
+model Notification {
+  notificationId String    @id
+  passengerId    String
+  title          String
+  message        String
+  isRead         Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+
+  passenger Passenger @relation(fields: [passengerId], references: [passengerId])
+
+  @@index([passengerId, createdAt])
+}
