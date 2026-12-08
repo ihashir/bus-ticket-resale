@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# SQLite databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Test coverage
+coverage/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
