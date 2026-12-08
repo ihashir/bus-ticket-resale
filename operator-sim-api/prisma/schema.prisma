@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Operator {
+  operatorId    String @id
+  name          String
+  cutoffMinutes Int    @default(15)
+  trips         Trip[]
+}
+
+model Trip {
+  tripId      String   @id
+  operatorId  String
+  origin      String
+  destination String
+  departureAt DateTime
+  operator    Operator @relation(fields: [operatorId], references: [operatorId])
+  tickets     Ticket[]
+}
+
+model Ticket {
+  ticketId          String         @id
+  tripId            String
+  bookingRef        String         @unique
+  passengerName     String
+  registeredMobile  String
+  cnic              String
+  seatNo            String
+  paidAmount        Int
+  boardingToken     String         @unique
+  status            String         @default("CONFIRMED")
+  lockId            String?        @unique
+  isResaleEligible  Boolean        @default(true)
+  sourceOrderId     String?        @unique
+  simBehavior       String         @default("NORMAL")
+  timeoutTriggered  Boolean        @default(false)
+  trip              Trip           @relation(fields: [tripId], references: [tripId])
+  otpChallenges     OTPChallenge[]
+}
+
+model OTPChallenge {
+  challengeId  String   @id
+  ticketId     String
+  codeHash     String
+  expiresAt    DateTime
+  attemptsLeft Int      @default(3)
+  verified     Boolean  @default(false)
+  ticket       Ticket   @relation(fields: [ticketId], references: [ticketId])
+}
