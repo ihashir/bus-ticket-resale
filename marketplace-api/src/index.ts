@@ -2,7 +2,14 @@ export { createMarketplaceApp } from './app';
 export { Passenger } from './entities/Passenger';
 export { Listing, ListingProps } from './entities/Listing';
 export { ListingStatus, ListingState, stateFromStatus } from './entities/ListingStates';
-export { INotificationService, NotificationService } from './controllers/NotificationService';
+export {
+  INotificationService,
+  ListingEvent,
+  ListingEventType,
+  ListingObserver,
+  NotificationService,
+} from './controllers/NotificationService';
+export { InputValidators, ValidatedTravelerDetails } from './validators/InputValidators';
 export { createDemoSessionMiddleware, DemoSessionRequest } from './middleware/DemoSessionMiddleware';
 export { OperatorGateway } from './gateways/OperatorGateway';
 export { SimulatedOperatorGateway } from './gateways/SimulatedOperatorGateway';

@@ -2,6 +2,8 @@ import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import { PrismaClient } from '@prisma/client';
 import { createDemoRouter } from './routes/demoRoutes';
+import { createNotificationRouter } from './routes/notificationRoutes';
+import { NotificationService } from './controllers/NotificationService';
 import { MarketplaceBaseException } from './exceptions/MarketplaceExceptions';
 import { logger } from './utils/logger';
 
@@ -68,7 +70,10 @@ export function createMarketplaceApp(prisma: PrismaClient): express.Express {
     res.json({ service: 'marketplace-api', status: 'ok' });
   });
 
+  const notificationService = new NotificationService(prisma);
+
   app.use('/api', createDemoRouter(prisma));
+  app.use('/api', createNotificationRouter(prisma, notificationService));
   app.use(marketplaceErrorHandler);
 
   return app;
