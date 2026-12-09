@@ -1,10 +1,27 @@
-import { PaymentStrategy } from '../gateways/PaymentGateway';
+import { ValidationException } from '../exceptions/MarketplaceExceptions';
+import {
+  EasyPaisaStrategy,
+  JazzCashStrategy,
+  PaymentStrategy,
+} from '../gateways/PaymentGateway';
 
 /**
  * Factory selecting the PaymentStrategy implementation by payment method.
  */
 export class PaymentStrategyFactory {
-  public static create(_method: string): PaymentStrategy {
-    throw new Error('Not implemented');
+  /**
+   * Creates the PaymentStrategy corresponding to the requested payment method.
+   *
+   * @param method - Payment method name (JAZZCASH or EASYPAISA)
+   */
+  public static create(method: string): PaymentStrategy {
+    const normalized = method.trim().toUpperCase();
+    if (normalized === 'JAZZCASH') {
+      return new JazzCashStrategy();
+    }
+    if (normalized === 'EASYPAISA') {
+      return new EasyPaisaStrategy();
+    }
+    throw new ValidationException(`Unsupported payment method: ${method}`);
   }
 }
