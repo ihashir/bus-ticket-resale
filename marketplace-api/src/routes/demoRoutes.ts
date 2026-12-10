@@ -1,17 +1,10 @@
-import { NextFunction, Request, Response, Router } from 'express';
+import { Response, Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import {
   createDemoSessionMiddleware,
   DemoSessionRequest,
 } from '../middleware/DemoSessionMiddleware';
-
-type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
-
-function wrapAsync(fn: AsyncHandler) {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    fn(req, res, next).catch(next);
-  };
-}
+import { wrapAsync } from '../utils/asyncHandler';
 
 /**
  * Creates the foundation REST routes for demo account discovery and session validation.
