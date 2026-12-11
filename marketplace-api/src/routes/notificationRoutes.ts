@@ -1,18 +1,11 @@
-import { NextFunction, Request, Response, Router } from 'express';
+import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { NotificationService } from '../controllers/NotificationService';
 import {
   createDemoSessionMiddleware,
   DemoSessionRequest,
 } from '../middleware/DemoSessionMiddleware';
-
-type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
-
-function wrapAsync(fn: AsyncHandler) {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    fn(req, res, next).catch(next);
-  };
-}
+import { wrapAsync } from '../utils/asyncHandler';
 
 function getParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
