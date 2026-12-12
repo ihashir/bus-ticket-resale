@@ -5,11 +5,7 @@ import {
   createDemoSessionMiddleware,
   DemoSessionRequest,
 } from '../middleware/DemoSessionMiddleware';
-import { wrapAsync } from '../utils/asyncHandler';
-
-function getParam(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
-}
+import { wrapAsync, readParam } from '../utils/asyncHandler';
 
 /**
  * Creates protected notification REST routes for signed-in demo passengers.
@@ -36,7 +32,7 @@ export function createNotificationRouter(
     requireDemoSession,
     wrapAsync(async (req, res) => {
       const sessionReq = req as DemoSessionRequest;
-      const notificationId = getParam(req.params.id);
+      const notificationId = readParam(req.params.id);
       const notification = await notificationService.markAsRead(
         notificationId,
         sessionReq.sessionUserId!

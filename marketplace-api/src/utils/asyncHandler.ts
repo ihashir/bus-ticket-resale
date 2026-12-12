@@ -13,3 +13,10 @@ export function wrapAsync(fn: AsyncHandler) {
     fn(req, res, next).catch(next);
   };
 }
+
+/**
+ * Normalizes an Express route parameter into a plain string.
+ */
+export function readParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
+}
