@@ -2,23 +2,16 @@ import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SessionProvider, useSession } from './src/context/SessionContext';
+import { AlertsScreen } from './src/screens/AlertsScreen';
+import { BuyScreen } from './src/screens/BuyScreen';
 import { DemoScreen } from './src/screens/DemoScreen';
 import { SellScreen } from './src/screens/SellScreen';
 import { COLORS } from './src/theme/colors';
 
 type TabKey = 'buy' | 'sell' | 'alerts' | 'demo';
 
-function PlaceholderTab({ title }: { title: string }) {
-  return (
-    <View style={styles.placeholder}>
-      <Text style={styles.placeholderTitle}>{title}</Text>
-      <Text style={styles.placeholderSub}>Loading module...</Text>
-    </View>
-  );
-}
-
 function MainShell() {
-  const [activeTab, setActiveTab] = useState<TabKey>('sell');
+  const [activeTab, setActiveTab] = useState<TabKey>('buy');
   const { activeUser, unreadCount } = useSession();
 
   return (
@@ -37,9 +30,9 @@ function MainShell() {
       </View>
 
       <View style={styles.body}>
-        {activeTab === 'buy' && <PlaceholderTab title="Buy Resale Ticket" />}
+        {activeTab === 'buy' && <BuyScreen />}
         {activeTab === 'sell' && <SellScreen />}
-        {activeTab === 'alerts' && <PlaceholderTab title="Notifications" />}
+        {activeTab === 'alerts' && <AlertsScreen />}
         {activeTab === 'demo' && <DemoScreen />}
       </View>
 
@@ -106,7 +99,4 @@ const styles = StyleSheet.create({
   tabBtnActive: { borderTopWidth: 3, borderTopColor: COLORS.emerald },
   tabText: { fontSize: 13, fontWeight: '600', color: COLORS.mutedText },
   tabTextActive: { color: COLORS.navy, fontWeight: '800' },
-  placeholder: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  placeholderTitle: { fontSize: 18, fontWeight: '700', color: COLORS.navy, marginBottom: 6 },
-  placeholderSub: { fontSize: 13, color: COLORS.mutedText },
 });
