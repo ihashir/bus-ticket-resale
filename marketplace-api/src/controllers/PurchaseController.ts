@@ -54,25 +54,28 @@ export class PurchaseController {
   private readonly notificationService: NotificationService;
   private readonly resolveGateway: GatewayResolver;
   private readonly paymentGateway: PaymentGateway;
-  private readonly purchaseMutex = new Mutex();
+  private readonly purchaseMutex: Mutex;
 
   /**
    * @param prisma - Connected PrismaClient for marketplace.db
    * @param notificationService - Observer NotificationService for buyer/seller alerts
    * @param gatewayResolver - Optional OperatorGateway resolver for unit tests
    * @param paymentGateway - Optional PaymentGateway override for unit tests
+   * @param sharedMutex - Optional shared Mutex coordinating checkout and withdrawal
    */
   constructor(
     prisma: PrismaClient,
     notificationService: NotificationService,
     gatewayResolver: GatewayResolver = (operatorId: string) =>
       OperatorGatewayFactory.create(operatorId),
-    paymentGateway: PaymentGateway = new PaymentGateway()
+    paymentGateway: PaymentGateway = new PaymentGateway(),
+    sharedMutex: Mutex = new Mutex()
   ) {
     this.prisma = prisma;
     this.notificationService = notificationService;
     this.resolveGateway = gatewayResolver;
     this.paymentGateway = paymentGateway;
+    this.purchaseMutex = sharedMutex;
   }
 
   /**
@@ -144,6 +147,9 @@ export class PurchaseController {
         const record = await tx.listing.findUnique({ where: { listingId } });
         if (!record) {
           throw new NotFoundException(`Listing ${listingId} not found`);
+        }
+        if (record.status === 'HELD') {
+          throw new ListingUnavailableException('Listing is currently held by another buyer');
         }
 
         const existingConfirmed = await tx.resaleOrder.findFirst({

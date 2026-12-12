@@ -1,6 +1,8 @@
 import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import { PrismaClient } from '@prisma/client';
+import { Mutex } from 'async-mutex';
+import { ExpiryReconciliationWorker } from './controllers/ExpiryReconciliationWorker';
 import { ListingController } from './controllers/ListingController';
 import { NotificationService } from './controllers/NotificationService';
 import { PurchaseController } from './controllers/PurchaseController';
@@ -18,6 +20,19 @@ export interface MarketplaceAppDeps {
   notificationService?: NotificationService;
   listingController?: ListingController;
   purchaseController?: PurchaseController;
+  expiryWorker?: ExpiryReconciliationWorker;
+  sharedMutex?: Mutex;
+}
+
+/**
+ * Express app paired with its configured controllers and background reconciliation worker.
+ */
+export interface MarketplaceRuntime {
+  app: express.Express;
+  notificationService: NotificationService;
+  listingController: ListingController;
+  purchaseController: PurchaseController;
+  expiryWorker: ExpiryReconciliationWorker;
 }
 
 /**
@@ -51,13 +66,14 @@ export function marketplaceErrorHandler(
 }
 
 /**
- * Creates the configured Express application for the Marketplace API.
+ * Builds the Marketplace Express application along with its shared-mutex controllers and worker.
  */
-export function createMarketplaceApp(
+export function createMarketplaceRuntime(
   prisma: PrismaClient,
   deps: MarketplaceAppDeps = {}
-): express.Express {
+): MarketplaceRuntime {
   const app = express();
+  app.disable('x-powered-by');
 
   const configuredOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',').map((item) => item.trim())
@@ -86,17 +102,46 @@ export function createMarketplaceApp(
     res.json({ service: 'marketplace-api', status: 'ok' });
   });
 
+  const sharedMutex = deps.sharedMutex ?? new Mutex();
   const notificationService = deps.notificationService ?? new NotificationService(prisma);
   const listingController =
-    deps.listingController ?? new ListingController(prisma, notificationService);
+    deps.listingController ??
+    new ListingController(prisma, notificationService, undefined, sharedMutex);
   const purchaseController =
-    deps.purchaseController ?? new PurchaseController(prisma, notificationService);
+    deps.purchaseController ??
+    new PurchaseController(prisma, notificationService, undefined, undefined, sharedMutex);
+  const expiryWorker =
+    deps.expiryWorker ??
+    new ExpiryReconciliationWorker(
+      prisma,
+      notificationService,
+      listingController,
+      purchaseController,
+      undefined,
+      sharedMutex
+    );
 
-  app.use('/api', createDemoRouter(prisma));
+  app.use('/api', createDemoRouter(prisma, expiryWorker));
   app.use('/api', createNotificationRouter(prisma, notificationService));
   app.use('/api', createListingRouter(prisma, listingController));
   app.use('/api', createPurchaseRouter(prisma, purchaseController));
   app.use(marketplaceErrorHandler);
 
-  return app;
+  return {
+    app,
+    notificationService,
+    listingController,
+    purchaseController,
+    expiryWorker,
+  };
+}
+
+/**
+ * Creates the configured Express application for the Marketplace API.
+ */
+export function createMarketplaceApp(
+  prisma: PrismaClient,
+  deps: MarketplaceAppDeps = {}
+): express.Express {
+  return createMarketplaceRuntime(prisma, deps).app;
 }
