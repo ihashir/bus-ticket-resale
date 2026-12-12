@@ -1,11 +1,24 @@
 import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import { PrismaClient } from '@prisma/client';
-import { createDemoRouter } from './routes/demoRoutes';
-import { createNotificationRouter } from './routes/notificationRoutes';
+import { ListingController } from './controllers/ListingController';
 import { NotificationService } from './controllers/NotificationService';
+import { PurchaseController } from './controllers/PurchaseController';
 import { MarketplaceBaseException } from './exceptions/MarketplaceExceptions';
+import { createDemoRouter } from './routes/demoRoutes';
+import { createListingRouter } from './routes/listingRoutes';
+import { createNotificationRouter } from './routes/notificationRoutes';
+import { createPurchaseRouter } from './routes/purchaseRoutes';
 import { logger } from './utils/logger';
+
+/**
+ * Optional controller dependencies injected into createMarketplaceApp (useful for tests).
+ */
+export interface MarketplaceAppDeps {
+  notificationService?: NotificationService;
+  listingController?: ListingController;
+  purchaseController?: PurchaseController;
+}
 
 /**
  * Express error-handling middleware mapping domain exceptions to JSON HTTP responses.
@@ -40,7 +53,10 @@ export function marketplaceErrorHandler(
 /**
  * Creates the configured Express application for the Marketplace API.
  */
-export function createMarketplaceApp(prisma: PrismaClient): express.Express {
+export function createMarketplaceApp(
+  prisma: PrismaClient,
+  deps: MarketplaceAppDeps = {}
+): express.Express {
   const app = express();
 
   const configuredOrigins = process.env.CORS_ORIGINS
@@ -70,10 +86,16 @@ export function createMarketplaceApp(prisma: PrismaClient): express.Express {
     res.json({ service: 'marketplace-api', status: 'ok' });
   });
 
-  const notificationService = new NotificationService(prisma);
+  const notificationService = deps.notificationService ?? new NotificationService(prisma);
+  const listingController =
+    deps.listingController ?? new ListingController(prisma, notificationService);
+  const purchaseController =
+    deps.purchaseController ?? new PurchaseController(prisma, notificationService);
 
   app.use('/api', createDemoRouter(prisma));
   app.use('/api', createNotificationRouter(prisma, notificationService));
+  app.use('/api', createListingRouter(prisma, listingController));
+  app.use('/api', createPurchaseRouter(prisma, purchaseController));
   app.use(marketplaceErrorHandler);
 
   return app;

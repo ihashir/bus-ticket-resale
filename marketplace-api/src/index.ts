@@ -1,4 +1,15 @@
-export { createMarketplaceApp } from './app';
+export { createMarketplaceApp, MarketplaceAppDeps } from './app';
+export {
+  GatewayResolver,
+  ListingController,
+  VerificationQuoteResult,
+} from './controllers/ListingController';
+export {
+  PurchaseController,
+  PurchaseResult,
+  SearchListingsFilters,
+} from './controllers/PurchaseController';
+export { ListingView } from './utils/listingMapper';
 export { Passenger } from './entities/Passenger';
 export { Listing, ListingProps } from './entities/Listing';
 export { ListingStatus, ListingState, stateFromStatus } from './entities/ListingStates';
