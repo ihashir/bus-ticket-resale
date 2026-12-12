@@ -104,22 +104,25 @@ export class ListingController {
   private readonly prisma: PrismaClient;
   private readonly notificationService: NotificationService;
   private readonly resolveGateway: GatewayResolver;
-  private readonly listingMutex = new Mutex();
+  private readonly listingMutex: Mutex;
 
   /**
    * @param prisma - Connected PrismaClient for marketplace.db
    * @param notificationService - Observer NotificationService for seller alerts
    * @param gatewayResolver - Optional gateway factory override for unit testing
+   * @param sharedMutex - Optional shared Mutex coordinating checkout and withdrawal
    */
   constructor(
     prisma: PrismaClient,
     notificationService: NotificationService,
     gatewayResolver: GatewayResolver = (operatorId: string) =>
-      OperatorGatewayFactory.create(operatorId)
+      OperatorGatewayFactory.create(operatorId),
+    sharedMutex: Mutex = new Mutex()
   ) {
     this.prisma = prisma;
     this.notificationService = notificationService;
     this.resolveGateway = gatewayResolver;
+    this.listingMutex = sharedMutex;
   }
 
   /**
