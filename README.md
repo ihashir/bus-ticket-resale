@@ -8,7 +8,7 @@ This is our SE 321 Software Construction & Development project. It lets a bus pa
 | --- | --- | --- |
 | `marketplace-api/` | Main backend (REST API, pricing rules, 7-state machine, worker, Prisma/SQLite) | Port `4000` |
 | `mobile-app/` | React Native + Expo SDK 58 app (`Buy`, `Sell`, `Alerts`, `Demo` tabs) | Expo Web (`8081`) / Expo Go |
-| `docs/` | Project documentation ([PRD.md](docs/PRD.md) and [TESTING_AND_QA.md](docs/TESTING_AND_QA.md)) | Docs |
+| `docs/` | Project documentation ([TESTING_AND_QA.md](docs/TESTING_AND_QA.md)) | Docs |
 | `.github/workflows/` | GitHub Actions workflow (`build.yml`) running tests, lint, and typechecks | CI |
 
 The mobile app only talks to `marketplace-api` (`4000`). On the backend, `marketplace-api` sends HTTP requests to the external bus operator API so the mobile app never locks or swaps operator seats directly.
