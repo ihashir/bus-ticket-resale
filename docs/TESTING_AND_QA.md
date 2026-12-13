@@ -34,7 +34,7 @@ This document explains how we test our application (`marketplace-api` and `mobil
 
 ## 5-Step Manual Demo Checklist
 
-1. **Start Services:** Ensure the external bus operator API is reachable at `OPERATOR_SIM_URL` (default `http://localhost:4001`), then start `marketplace-api` (`4000`) and `mobile-app` (Expo Web `8081` or Expo Go on your phone using your PC's IPv4 in the **Demo** tab).
+1. **Start Services:** Ensure `OPERATOR_SIM_URL` points to the live external operator API (`https://bus-operator-sim-api.onrender.com`), then start `marketplace-api` (`4000`) and `mobile-app` (Expo Web `8081` or Expo Go on your phone using your PC's IPv4 in the **Demo** tab).
 2. **List a Ticket (UC1):** Staying on `P-001` (Ali Hassan), go to **Sell**, pick `DW-1001`, tap **Start Listing Verification**, read the OTP from the yellow SMS banner, tap **Verify Owner**, step the price down by Rs 50 (`1800 -> 1750`), and tap **Publish Listing**.
 3. **Buy & Boarding Pass (UC2):** Switch to `P-002` (Bilal Ahmed) in the **Demo** tab, open **Buy**, filter by `Islamabad (ISB)` -> `Lahore (LHR)`, tap **Buy Resale Ticket**, select **JazzCash**, tap **Reserve & Pay**, and confirm the replacement boarding pass opens.
 4. **Test Cutoff & Timeout Recovery:** In **Sell** (`P-001`), try `SW-3003` to confirm the 15-minute cutoff blocks listing. Then list `DW-6006`, try **EasyPaisa** as `P-002` (releases hold back to `ACTIVE`), then pay with **JazzCash** to hit the simulated `504` timeout and settle it with **Reconcile / Recover Order** (or **Trigger Reconcile Worker** on the **Demo** tab).

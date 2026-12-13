@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [marketplace-api, operator-sim-api]
+        service: [marketplace-api]
 
     defaults:
       run:
