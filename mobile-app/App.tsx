@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { SessionProvider, useSession } from './src/context/SessionContext';
 import { AlertsScreen } from './src/screens/AlertsScreen';
@@ -13,11 +14,12 @@ type TabKey = 'buy' | 'sell' | 'alerts' | 'demo';
 function MainShell() {
   const [activeTab, setActiveTab] = useState<TabKey>('buy');
   const { activeUser, unreadCount } = useSession();
+  const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       <StatusBar style="light" />
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View>
           <Text style={styles.headerTitle}>TicketResale PK</Text>
           <Text style={styles.headerSub}>Verified Operator-Backed Resale</Text>
@@ -36,7 +38,7 @@ function MainShell() {
         {activeTab === 'demo' && <DemoScreen />}
       </View>
 
-      <View style={styles.tabBar}>
+      <View style={[styles.tabBar, { paddingBottom: insets.bottom }]}>
         {(
           [
             { key: 'buy', label: 'Buy' },
@@ -57,15 +59,17 @@ function MainShell() {
           );
         })}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 export default function App() {
   return (
-    <SessionProvider>
-      <MainShell />
-    </SessionProvider>
+    <SafeAreaProvider>
+      <SessionProvider>
+        <MainShell />
+      </SessionProvider>
+    </SafeAreaProvider>
   );
 }
 
