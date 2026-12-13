@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { ApiClientError } from '../api/MarketplaceApiClient';
 import { BoardingPassModal } from '../components/BoardingPassModal';
+import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
 import { useSession } from '../context/SessionContext';
 import { COLORS, formatCountdown, formatDepartureTime, operatorDisplayName } from '../theme/colors';
@@ -124,10 +125,14 @@ export function BuyScreen() {
   useEffect(() => {
     setLoading(true);
     setBannerError(null);
-    loadMarketplaceData().finally(() => {
+    loadMarketplaceData({
+      origin: originFilter.trim() || undefined,
+      destination: destinationFilter.trim() || undefined,
+      date: dateFilter.trim() || undefined,
+    }).finally(() => {
       setLoading(false);
     });
-  }, [loadMarketplaceData, activeUser.passengerId]);
+  }, [loadMarketplaceData, activeUser.passengerId, originFilter, destinationFilter, dateFilter]);
 
   const currentFilters = () => ({
     origin: originFilter.trim() || undefined,
@@ -142,14 +147,15 @@ export function BuyScreen() {
     setLoading(false);
   };
 
-  const handleClearSearch = async () => {
+  const handleSwapCities = () => {
+    setOriginFilter(destinationFilter);
+    setDestinationFilter(originFilter);
+  };
+
+  const handleClearSearch = () => {
     setOriginFilter('');
     setDestinationFilter('');
     setDateFilter('');
-    setLoading(true);
-    setBannerError(null);
-    await loadMarketplaceData({});
-    setLoading(false);
   };
 
   const handleRefresh = async () => {
@@ -289,38 +295,19 @@ export function BuyScreen() {
       )}
 
       {/* Search Card */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Search Routes</Text>
-        <View style={styles.filterRow}>
-          <TextInput
-            style={[styles.input, styles.filterInput]}
-            value={originFilter}
-            onChangeText={setOriginFilter}
-            placeholder="Origin (e.g. Islamabad)"
-          />
-          <TextInput
-            style={[styles.input, styles.filterInput]}
-            value={destinationFilter}
-            onChangeText={setDestinationFilter}
-            placeholder="Destination (e.g. Lahore)"
-          />
-        </View>
-        <TextInput
-          style={styles.input}
-          value={dateFilter}
-          onChangeText={setDateFilter}
-          placeholder="Optional date (YYYY-MM-DD)"
-          autoCapitalize="none"
-        />
-        <View style={styles.filterActions}>
-          <TouchableOpacity style={[styles.primaryBtn, styles.flexBtn]} onPress={handleSearch}>
-            <Text style={styles.primaryBtnText}>Search Listings</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.secondaryBtn} onPress={handleClearSearch}>
-            <Text style={styles.secondaryBtnText}>Clear</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <SearchFilterBar
+        origin={originFilter}
+        destination={destinationFilter}
+        date={dateFilter}
+        onChangeOrigin={setOriginFilter}
+        onChangeDestination={setDestinationFilter}
+        onSwapCities={handleSwapCities}
+        onChangeDate={setDateFilter}
+        onSearchPress={() => {
+          handleSearch();
+        }}
+        onClearAll={handleClearSearch}
+      />
 
       {/* Available Listings */}
       <Text style={styles.sectionTitle}>Available Listings ({listings.length})</Text>
@@ -652,30 +639,11 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 8,
   },
-  cardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.navy,
-  },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '800',
     color: COLORS.navy,
     marginTop: 6,
-  },
-  filterRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  filterInput: {
-    flex: 1,
-  },
-  filterActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  flexBtn: {
-    flex: 1,
   },
   input: {
     backgroundColor: COLORS.canvas,
@@ -711,20 +679,6 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     color: COLORS.white,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  secondaryBtn: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 9,
-    alignItems: 'center',
-  },
-  secondaryBtnText: {
-    color: COLORS.slateText,
     fontSize: 13,
     fontWeight: '700',
   },
