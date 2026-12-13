@@ -25,7 +25,7 @@ The mobile app only talks to `marketplace-api` (`4000`). On the backend, `market
 
 ## External Bus Operator API (Contract)
 
-`marketplace-api` connects to the external bus operator service configured via `OPERATOR_SIM_URL` (default `http://localhost:4001`) through `SimulatedOperatorGateway`:
+`marketplace-api` connects to the live external bus operator API hosted at `https://bus-operator-sim-api.onrender.com` (configured via `OPERATOR_SIM_URL`) through `SimulatedOperatorGateway`:
 
 | Method & Path | Purpose | Returns / Key Error Codes |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ The mobile app only talks to `marketplace-api` (`4000`). On the backend, `market
 
 ## How to Run
 
-Make sure your external bus operator API is running at the URL set in `marketplace-api/.env` (`OPERATOR_SIM_URL="http://localhost:4001"` by default), then start `marketplace-api` and `mobile-app`:
+`marketplace-api` already points to the hosted external operator API (`OPERATOR_SIM_URL="https://bus-operator-sim-api.onrender.com"`), so you only need to start `marketplace-api` and `mobile-app`:
 
 ### 1. Marketplace API (`marketplace-api/`, port `4000`)
 ```powershell

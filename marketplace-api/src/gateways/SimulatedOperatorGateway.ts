@@ -26,7 +26,8 @@ interface OperatorErrorBody {
 }
 
 const DEFAULT_OPERATOR_URL =
-  process.env.OPERATOR_SIM_URL ?? ['http', '://localhost:4001'].join('');
+  process.env.OPERATOR_SIM_URL ?? 'https://bus-operator-sim-api.onrender.com';
+const DEFAULT_OPERATOR_TIMEOUT_MS = 15_000;
 
 /**
  * Concrete Adapter communicating with the isolated operator-sim-api REST service.
@@ -136,13 +137,20 @@ export class SimulatedOperatorGateway extends OperatorGateway {
 
   private async requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     const url = `${this.baseUrl}${path}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), DEFAULT_OPERATOR_TIMEOUT_MS);
     let response: Response;
     try {
-      response = await this.httpFetch(url, init);
+      response = await this.httpFetch(url, {
+        ...init,
+        signal: init?.signal ?? controller.signal,
+      });
     } catch (error: unknown) {
       const detail = error instanceof Error ? error.message : String(error);
       logger.error('Operator gateway network request failed', { url, detail });
       throw new OperatorTransferException(`Operator service unreachable: ${detail}`, 504);
+    } finally {
+      clearTimeout(timer);
     }
 
     const payload = (await response.json()) as T & OperatorErrorBody;
